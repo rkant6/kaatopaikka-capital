@@ -649,23 +649,56 @@ function makeTruck(){
   for(const x of [-.12,.12]){ const hl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:"#ffffff",transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending})); hl.position.set(x,.2,.5); hl.scale.setScalar(.2); s.add(hl); }
   globe.add(root); return {root, s, beacon};
 }
+/* Dividend collection: trucks drive from the depot to the real HQ coordinates of the
+   30 companies. Holdings of the paper portfolio are dividend pick-ups; other HQs are
+   watchlist stops. Dividend amounts are NOT booked in the paper portfolio. */
+const DEPOT = ["Kaatopaikka depot, Espoo", 60.205, 24.655, []];
+const HELD = new Map(((PORT && (PORT.status==="live" ? PORT.holdings : PORT.targets)) || []).map(h=>[h.id,h]));
+function nearSame(a,b){ return Math.abs(a[1]-b[1])<0.08 && Math.abs(a[2]-b[2])<0.16; }
+function hqRoute(list){
+  const groups=[];
+  for(const c of list){
+    if(c.lat==null || c.lon==null) continue;
+    let g=groups.find(g=>nearSame(g,[0,c.lat,c.lon]));
+    if(!g){ g=[String(c.city||c.name).split(",")[0], c.lat, c.lon, []]; groups.push(g); }
+    g[3].push(c);
+  }
+  const out=[DEPOT.slice(0,3).concat([[]])];
+  let cur=out[0];
+  while(groups.length){
+    let bi=0, bd=Infinity;
+    groups.forEach((g,i)=>{ const d=(g[1]-cur[1])**2+((g[2]-cur[2])*Math.cos(g[1]*D2R))**2; if(d<bd){bd=d; bi=i;} });
+    cur=groups.splice(bi,1)[0];
+    if(nearSame(cur,out[out.length-1])) out[out.length-1][3].push(...cur[3]); else out.push(cur);
+  }
+  if(out.length>1 && nearSame(out[out.length-1],out[0])) out[0][3].push(...out.pop()[3]);
+  return out;
+}
+const NORDIC = C.filter(c=>CTY[c.country]);
 const ROUTES = [
-  {id:"KC-01", name:"Nordic HQ run", speed:0.012, stops:[["Espoo",60.18,24.83],["Stockholm",59.33,18.06],["Oslo",59.91,10.75],["Gothenburg",57.71,11.97],["Copenhagen",55.68,12.57],["Lund",55.70,13.19],["Stockholm",59.33,18.06]]},
-  {id:"KC-02", name:"Finland route", speed:0.010, stops:[["Espoo",60.18,24.83],["Hyvinkää",60.63,24.86],["Vieremä",63.74,27.00],["Helsinki",60.16,24.91]]},
-  {id:"KC-03", name:"Eurasia haul", speed:0.032, stops:[["Copenhagen",55.68,12.57],["Istanbul",41.01,28.98],["Dubai",25.20,55.27],["Delhi",28.61,77.21],["Beijing",39.90,116.40],["Moscow",55.75,37.62]]},
-  {id:"KC-04", name:"Africa loop", speed:0.03, stops:[["Paris",48.86,2.35],["Algiers",36.75,3.06],["Lagos",6.52,3.38],["Nairobi",-1.29,36.82],["Cairo",30.04,31.24],["Rome",41.90,12.50]]},
-];
+  {id:"KC-01", kind:"dividend", name:"Dividend run · portfolio holdings", speed:0.011, stops:hqRoute(NORDIC.filter(c=>HELD.has(c.id)))},
+  {id:"KC-02", kind:"hq", name:"HQ round · Sweden", speed:0.013, stops:hqRoute(NORDIC.filter(c=>!HELD.has(c.id) && c.country==="Sweden"))},
+  {id:"KC-03", kind:"hq", name:"HQ round · Finland, Norway, Denmark", speed:0.015, stops:hqRoute(NORDIC.filter(c=>!HELD.has(c.id) && c.country!=="Sweden"))},
+  {id:"KC-04", name:"Eurasia haul", speed:0.032, stops:[["Copenhagen",55.68,12.57],["Istanbul",41.01,28.98],["Dubai",25.20,55.27],["Delhi",28.61,77.21],["Beijing",39.90,116.40],["Moscow",55.75,37.62]]},
+  {id:"KC-05", name:"Africa loop", speed:0.03, stops:[["Paris",48.86,2.35],["Algiers",36.75,3.06],["Lagos",6.52,3.38],["Nairobi",-1.29,36.82],["Cairo",30.04,31.24],["Rome",41.90,12.50]]},
+].filter(r=>r.stops.length>1);
 const trucks = ROUTES.map((r,k)=>{
   const P = r.stops.map(([,la,lo])=>ll(la,lo,1).normalize()), seg=[]; let tot=0;
-  for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], om=Math.acos(Math.min(1,Math.max(-1,a.dot(b)))); seg.push({a,b,om,c0:tot}); tot+=om; }
-  return Object.assign(makeTruck(), {r, seg, tot, s0:tot*((k*0.37)%1), q:null, sx:0, sy:0, vis:false});
+  for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], om=Math.acos(Math.min(1,Math.max(-1,a.dot(b)))); seg.push({a,b,om:Math.max(om,1e-4),c0:tot,i}); tot+=Math.max(om,1e-4); }
+  return Object.assign(makeTruck(), {r, seg, tot, s0:tot*((k*0.37)%1), q:null, sx:0, sy:0, vis:false, hold:0, segIdx:null, collected:0});
 });
 const _p=new THREE.Vector3(), _f=new THREE.Vector3(), _x=new THREE.Vector3(), _m=new THREE.Matrix4(), _q=new THREE.Quaternion();
 function updateTrucks(now, dt, zs){
   const L = 0.075*Math.max(0.2, zs);
   for(const t of trucks){
-    t.s0 = (t.s0 + t.r.speed*dt) % t.tot;
-    const sg = t.seg.find(g=> t.s0>=g.c0 && t.s0<g.c0+g.om) || t.seg[0];
+    if(now>=t.hold) t.s0 = (t.s0 + t.r.speed*dt) % t.tot;
+    let sg = t.seg.find(g=> t.s0>=g.c0 && t.s0<g.c0+g.om) || t.seg[0];
+    if(t.segIdx!==null && sg.i!==t.segIdx && now>=t.hold){
+      // arrived at a stop: park for a moment and collect
+      t.s0 = sg.c0; const stop=t.r.stops[sg.i];
+      if(stop[3] && stop[3].length){ t.hold = now + (reduceMotion?400:1700); dividendPop(t, stop, now); }
+    }
+    t.segIdx = sg.i;
     const u = (t.s0-sg.c0)/sg.om, so=Math.sin(sg.om)||1e-6;
     _p.copy(sg.a).multiplyScalar(Math.sin((1-u)*sg.om)/so).addScaledVector(sg.b, Math.sin(u*sg.om)/so).normalize();
     _f.copy(sg.a).multiplyScalar(-Math.cos((1-u)*sg.om)).addScaledVector(sg.b, Math.cos(u*sg.om));
@@ -679,6 +712,29 @@ function updateTrucks(now, dt, zs){
     t.root.getWorldPosition(w3); t.vis = w3.clone().normalize().dot(v3.copy(camera.position).sub(w3).normalize())>0.05;
     v3.copy(w3).project(camera); t.sx=(v3.x*.5+.5)*W0; t.sy=(-v3.y*.5+.5)*H0;
     t.next = t.r.stops[(t.seg.indexOf(sg)+1)%t.r.stops.length][0];
+  }
+}
+/* dividend pick-up pop-ups, anchored to the HQ on the globe */
+const pops=[];
+function dividendPop(t, stop, now){
+  const held=stop[3].filter(c=>HELD.has(c.id)), el=document.createElement("div");
+  el.className="divpop "+(held.length?"held":"watch");
+  if(held.length){ t.collected+=held.length;
+    el.innerHTML=`<span class="divpop-k">€ DIVIDEND PICK-UP</span>${held.map(c=>`<b>${esc(c.name)}</b>`).join(" · ")}`;
+  } else el.innerHTML=`<span class="divpop-k">HQ STOP · NOT HELD</span>${stop[3].slice(0,3).map(c=>esc(c.name)).join(" · ")}${stop[3].length>3?" +"+(stop[3].length-3):""}`;
+  labelsEl.appendChild(el);
+  pops.push({el, v:ll(stop[1],stop[2],1.003), t0:now});
+}
+const _pw=new THREE.Vector3(), _pc=new THREE.Vector3();
+function updatePops(now){
+  for(let i=pops.length-1;i>=0;i--){
+    const p=pops[i], age=(now-p.t0)/1000;
+    if(age>2.4){ p.el.remove(); pops.splice(i,1); continue; }
+    _pw.copy(p.v).applyMatrix4(globe.matrixWorld);
+    const facing=_pw.clone().normalize().dot(_pc.copy(camera.position).sub(_pw).normalize())>0.05;
+    _pw.project(camera); const x=(_pw.x*.5+.5)*W0, y=(-_pw.y*.5+.5)*H0 - 26 - age*14;
+    p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;
+    p.el.style.opacity = facing ? String(Math.min(1, age*5, (2.4-age)*2.5)) : "0";
   }
 }
 function pickTruck(){ if(!mouse) return null; let best=null, bd=16; for(const t of trucks){ if(!t.vis) continue; const d=Math.hypot(mouse.x-t.sx, mouse.y-t.sy); if(d<bd){bd=d; best=t;} } return best; }
@@ -734,7 +790,10 @@ function resize(){ const w=stage.clientWidth, h=stage.clientHeight; if(w===W0&&h
 resize(); new ResizeObserver(resize).observe(stage);
 
 /* initial view: Nordics facing the camera */
-setCam(fitDist(), 26*D2R, 0); globe.rotation.y = -16*D2R; controls.update();
+const NORDIC_VIEW = new URLSearchParams(location.search).get("view")==="nordics";
+if(NORDIC_VIEW){ setCam(1.5, 57*D2R, 0); globe.rotation.y = -16*D2R; state.heldBySel=true; updateSpinBtn(); }
+else { setCam(fitDist(), 26*D2R, 0); globe.rotation.y = -16*D2R; }
+controls.update();
 
 /* frame loop */
 const v3=new THREE.Vector3(), w3=new THREE.Vector3(), camDir=new THREE.Vector3(), WHITE=new THREE.Color("#ffffff");
@@ -771,7 +830,7 @@ function frame(now){
     v3.copy(w3).project(camera); m.sx=(v3.x*.5+.5)*W0; m.sy=(-v3.y*.5+.5)*H0;
     m.cap.getWorldPosition(w3); v3.copy(w3).project(camera); m.tx=(v3.x*.5+.5)*W0; m.ty=(-v3.y*.5+.5)*H0;
   }
-  updateTrucks(now, dt, zs);
+  updateTrucks(now, dt, zs); updatePops(now);
   // labels: selected + hovered always; all others when zoomed in, decluttered by rank
   const order = markers.slice().sort((a,b)=> (b.c===state.sel)-(a.c===state.sel) || hoverSet.has(b.c)-hoverSet.has(a.c) || a.c.rank-b.c.rank);
   for(const m of order){
@@ -795,7 +854,8 @@ function frame(now){
     tip.style.left=x+"px"; tip.style.top=y+"px"; canvas.style.cursor="pointer";
   } else if(mouse && !down && (hovTruck=pickTruck())){
     const r=hovTruck.r;
-    tip.innerHTML=`<h4>Kaatopaikka Capital · collection truck ${r.id}</h4><div class="row"><span><b>${esc(r.name)}</b><br><span class="c">${r.stops.map(x=>esc(x[0])).join(" → ")}</span></span></div><div class="hint">Next stop: ${esc(hovTruck.next)}</div>`;
+    const note = r.kind==="dividend" ? `<div class="hint">Collects at the HQs of the ${HELD.size} portfolio holdings. Illustrative: dividends are not yet booked in the paper portfolio.</div>` : r.kind==="hq" ? `<div class="hint">Visits HQs the portfolio does not hold, so nothing to collect yet.</div>` : "";
+    tip.innerHTML=`<h4>Kaatopaikka Capital · collection truck ${r.id}</h4><div class="row"><span><b>${esc(r.name)}</b><br><span class="c">${r.stops.map(x=>esc(x[0])).join(" → ")}</span></span></div><div class="hint">Next stop: ${esc(hovTruck.next)}</div>${note}`;
     tip.style.display="block"; const tw=tip.offsetWidth, th=tip.offsetHeight; let x=mouse.x+16, y=mouse.y+12;
     if(x+tw>W0-8) x=mouse.x-tw-16; if(y+th>H0-8) y=H0-th-8; tip.style.left=x+"px"; tip.style.top=y+"px"; canvas.style.cursor="help";
   } else { tip.style.display="none"; canvas.style.cursor=""; }

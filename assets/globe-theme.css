@@ -74,3 +74,12 @@ html.embed .labels .lbl {font-size:10px;max-width:150px;overflow:hidden;text-ove
   html.embed .ctrl button {font-size:10px;padding:6px}
   html.embed #world {display:none}
 }
+
+/* Dividend collection pop-ups above company HQs */
+.divpop{position:absolute;left:0;top:0;pointer-events:none;z-index:4;max-width:260px;padding:5px 8px;border-radius:4px;
+  background:rgba(12,16,20,.9);border:1px solid #df8a2d;color:#ffe2b8;font:500 11px/1.35 "IBM Plex Mono",ui-monospace,monospace;
+  white-space:normal;box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;will-change:transform,opacity}
+.divpop .divpop-k{display:block;font-size:9px;letter-spacing:.08em;color:#ffb347;font-weight:700}
+.divpop.held b{color:#5eead4;font-weight:600}
+.divpop.watch{border-color:#4b5864;color:#b8c4cc}
+.divpop.watch .divpop-k{color:#8fa0ab}

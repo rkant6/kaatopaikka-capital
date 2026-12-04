@@ -11,12 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/terminal.css">
   <link rel="stylesheet" href="assets/terminal-bloomberg.css">
-  <link rel="stylesheet" href="assets/solar-home.css?v=2024-replay-v4">
+  <link rel="stylesheet" href="assets/solar-home.css?v=overview-globe-1">
   <link rel="stylesheet" href="assets/replay-desk.css?v=2024-replay-director-v5">
   <script src="assets/valuation-engine.js" defer></script>
-  <script src="assets/home-earth.js?v=2024-replay-zoom-v4" defer></script>
-  <script src="assets/terminal.js?v=2024-replay-v3" defer></script>
-  <script src="assets/replay-desk.js?v=2024-replay-director-v5" defer></script>
+  <script src="assets/terminal.js?v=overview-globe-1" defer></script>
+  <script src="assets/replay-desk.js?v=approx-replay-1" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -35,9 +34,8 @@
       </nav>
       <div class="side-label">EXPLORE</div>
       <nav class="nav-group" aria-label="Explore">
-        <button class="nav-item" data-page="globe"><span class="nav-icon">◎</span> Nordic globe <span class="nav-hotkey">06</span></button>
-        <button class="nav-item" data-page="methodology"><span class="nav-icon">⌘</span> Methodology <span class="nav-hotkey">07</span></button>
-        <button class="nav-item" data-page="backtest"><span class="nav-icon">◷</span> 2024 strategy replay <span class="nav-hotkey">08</span></button>
+        <button class="nav-item" data-page="methodology"><span class="nav-icon">⌘</span> Methodology <span class="nav-hotkey">06</span></button>
+        <button class="nav-item" data-page="backtest"><span class="nav-icon">◷</span> 2024 strategy replay <span class="nav-hotkey">07</span></button>
       </nav>
       <div class="side-bottom">
         <div class="side-insight"><span class="live-dot"></span><span><strong>MODEL STATUS</strong><small id="side-status">Loading market data…</small></span></div>
@@ -57,24 +55,17 @@
         <section id="page-overview" class="page is-active" aria-labelledby="overview-title">
           <div class="page-heading"><div><div class="eyebrow">NORDIC INDUSTRIALS / INVESTMENT RESEARCH</div><h1 id="overview-title">The opportunity desk<span class="period">.</span></h1><p class="lead">Finding value where others see waste. Thirty companies, one systematic process, every decision on record.</p></div><div class="heading-actions"><button class="button button-ghost" data-page-go="methodology">How the model works ↗</button><button class="button button-primary" data-page-go="research">Explore companies <span>↗</span></button></div></div>
           <section class="planet-desk panel" aria-label="Interactive Nordic globe and historical time travel">
-            <div class="planet-head"><div><div class="eyebrow">EARTH / NORDIC MARKETS / 2024–TODAY</div><h2>Markets on a moving planet<span class="period">.</span></h2><p>Rotate the Earth, explore the sunlit and night-side hemispheres, or travel back through the investment timeline.</p></div><span class="planet-live" id="planet-data-state">HISTORICAL REPLAY · LOADING</span></div>
+            <div class="planet-head"><div><div class="eyebrow">EARTH / NORDIC MARKETS / 2024–TODAY</div><h2>Markets on a moving planet<span class="period">.</span></h2><p>Thirty Nordic headquarters, live model signals and the Kaatopaikka collection fleet picking up dividends. Drag to rotate, scroll to zoom.</p></div><span class="planet-live" id="planet-data-state">HISTORICAL REPLAY · LOADING</span></div>
             <div class="planet-grid">
               <div class="planet-canvas">
-                <canvas id="home-earth-canvas" tabindex="0" role="img" aria-label="Photorealistic Earth with NASA satellite surface, night-side city lights and clouds, rotating with pointer drag and wheel zoom"></canvas>
-                <canvas id="home-earth-overlay" aria-hidden="true"></canvas>
+                <iframe id="classic-frame" class="overview-globe" title="Kaatopaikka Capital interactive 3D globe: Nordic company headquarters and dividend collection trucks" src="classic.html?embed=1&amp;view=nordics"></iframe>
                 <div id="earth-replay-event" class="earth-replay-event" role="status" aria-live="polite" hidden>
                   <span id="earth-replay-event-type" class="earth-replay-event-type">SOURCE-DATED EVENT</span>
                   <strong id="earth-replay-event-title" class="earth-replay-event-title"></strong>
                   <p id="earth-replay-event-detail" class="earth-replay-event-detail"></p>
                   <span id="earth-replay-event-date" class="earth-replay-event-date"></span>
                 </div>
-                <span class="planet-notation">DRAG TO ROTATE <span>·</span> SCROLL / PINCH TO ZOOM <span>·</span> SOLAR LIGHTING: UTC</span>
-                <div class="earth-zoom-controls" role="group" aria-label="Earth zoom controls">
-                  <button id="earth-zoom-in" class="earth-zoom-button" type="button" aria-label="Zoom in on Earth" title="Zoom in (+)">+</button>
-                  <output id="earth-zoom-level" class="earth-zoom-level" aria-live="off" aria-label="Earth zoom level">100%</output>
-                  <button id="earth-zoom-out" class="earth-zoom-button" type="button" aria-label="Zoom out from Earth" title="Zoom out (−)">−</button>
-                  <button id="earth-zoom-reset" class="earth-zoom-reset" type="button" title="Reset Earth view">RESET</button>
-                </div></div>
+                </div>
               <div class="time-desk">
                 <div class="time-desk-top"><span class="eyebrow">TIME MACHINE</span><span class="time-badge" id="time-mode">ASTRONOMICAL REPLAY</span></div>
                 <div class="time-date" id="time-date-label">—</div>
@@ -92,6 +83,7 @@
                 <div class="time-fact"><span class="time-fact-icon" aria-hidden="true">◉</span><div><strong id="time-summary-title">Checking historical evidence</strong><p id="time-summary">Only source-verified filings and prices can produce historical return figures.</p></div></div>
                 <div class="time-event-list" id="time-events" aria-live="polite"></div>
                 <button class="replay-research-link" data-page-go="backtest" type="button">OPEN FULL 2024 REPLAY DESK ↗</button>
+                <a class="replay-research-link" href="classic.html" target="_blank" rel="noopener noreferrer">OPEN FULL-SCREEN GLOBE ↗</a>
                 <div class="time-footnote">The globe animation follows the selected UTC date. Playback runs at adjustable speed. Earth imagery is a NASA Blue Marble composite, <em>not</em> a real-time satellite feed. Night lights and clouds are illustrative layers. Verified negative events alone can trigger meteors; no future accounting data enter historical signals. <a href="assets/EARTH_CREDITS.md" target="_blank" rel="noopener">Imagery credits ↗</a></div>
               </div>
             </div>
@@ -114,7 +106,7 @@
             <h1 id="backtest-title">Strategy replay<span class="period">.</span></h1>
             <p class="lead">A chronological audit of what the model would have known, bought, sold and earned. Reconstructed research, not an actual investment track record.</p></div>
             <div class="heading-actions"><button class="button button-ghost" type="button" id="backtest-jump">↗ Explore on globe</button><span class="tag tag-outline" id="backtest-status">DATA AUDIT PENDING</span></div></div>
-          <div class="backtest-note" role="note"><strong>HISTORICAL INTEGRITY</strong><span>This is a retrospective test of today's strategy rules on a fixed, surviving company universe. A valid curve requires date-stamped filings, original pre-trade prices, FX, corporate actions and a full audit trail. Until then, no 2024 performance or trades are claimed.</span></div>
+          <div class="backtest-note" role="note"><strong>HISTORICAL INTEGRITY</strong><span>This is a retrospective test of today's strategy rules on a fixed, surviving company universe. Until every original quarterly filing has been collected, the curve is an <b>approximation</b>: annual figures enter only from 1 March of the following year, prices, dividends and FX are actual daily data, while net debt and beta are 2026 values. It is not an actual track record.</span></div>
           <div class="stat-grid" id="backtest-stats"></div>
           <div class="two-column backtest-grid">
             <div class="panel panel-feature"><div class="panel-head"><div><div class="eyebrow">EQUITY CURVE / EUR</div><h2>2024–present reconstructed NAV</h2></div></div>
@@ -175,8 +167,6 @@
             </div>
           </div>
         </section>
-
-        <section id="page-globe" class="page" aria-labelledby="globe-title"><div class="page-heading"><div><div class="eyebrow">INTERACTIVE GEOGRAPHY</div><h1 id="globe-title">The Nordic globe<span class="period">.</span></h1><p class="lead">A focused 3D view of company locations and model signals. Ranking and fundamental details live in Research.</p></div><div class="heading-actions"><a href="classic.html" target="_blank" rel="noopener noreferrer" class="button button-primary">Open full-screen globe ↗</a></div></div><div class="globe-frame"><iframe id="classic-frame" title="Kaatopaikka Capital interactive three-dimensional globe" loading="lazy" data-src="classic.html?embed=1"></iframe></div></section>
 
         <section id="page-methodology" class="page" aria-labelledby="method-title"><div class="page-heading"><div><div class="eyebrow">MODEL DOCUMENTATION</div><h1 id="method-title">How we think<span class="period">.</span></h1><p class="lead">The assumptions, limitations and arithmetic behind each ranking. A model should be auditable before it is persuasive.</p></div><div class="heading-actions"><a class="button button-ghost" href="model.xlsx" download>Download formula-based Excel ↧</a></div></div><div class="method-layout"><div class="panel method-main"><div class="method-section"><span class="step-number">01 / BUSINESS ECONOMICS</span><h2>Margins tend to revert — but not always</h2><p>Competitive forces and business cycles may pull unusually high or low operating margins toward a longer-run level. Structural changes, acquisitions and new competitive advantages can prevent this from happening.</p></div><div class="method-section"><span class="step-number">02 / NORMALIZED MARGINS</span><h2>Three anchors for earning power</h2><div class="formula">60% company median + 25% peer average + 15% universe median</div><p>The default lookback is ten fiscal years. Company and peer group histories are partially pooled; companies with insufficient observations are excluded.</p></div><div class="method-section"><span class="step-number">03 / PERSISTENCE</span><h2>How quickly could margins recover?</h2><div class="formula">mₜ = m* + φᵗ (m₀ − m*)</div><p>A company-specific AR(1) estimate is shrunk toward a persistence prior of 0.60. The estimate describes a stylized recovery path, not a guarantee.</p></div><div class="method-section"><span class="step-number">04 / VALUATION</span><h2>Two separate valuation questions</h2><p>The margin-fade DCF compares recovering margins against a scenario in which today's margin persists. A separate market-implied margin compares normalized profitability with what the current enterprise value appears to require. These measures can be correlated and should not be read as independent evidence.</p></div><div class="method-section"><span class="step-number">05 / SIGNALS & TRADING</span><h2>Repeatable rules, not predictions</h2><p>The model combines margin gap (30%), inverted history z-score (15%), implied-margin gap (25%) and margin-reversion upside (30%). Eligible top-quintile names are LONG, the bottom quintile AVOID, and deteriorating low-margin companies are WATCH. The five highest eligible positive-upside candidates enter the paper portfolio, with a 30% weight cap and monthly rebalance.</p></div><div class="method-section"><span class="step-number">06 / EVIDENCE</span><h2>Test the claim that matters</h2><p>An in-sample regression of next-year margin changes provides context for mean reversion. It does not demonstrate that the strategy earns abnormal stock returns. Proper performance validation requires point-in-time financial histories, adjusted prices including corporate actions, delisted companies, realistic execution lag and out-of-sample testing.</p></div></div><div class="method-aside"><div class="panel"><div class="panel-head"><div><div class="eyebrow">MODEL PARAMETERS</div><h2>Current defaults</h2></div></div><div id="method-params"></div></div><div class="panel"><div class="panel-head"><div><div class="eyebrow">RESEARCH INTEGRITY</div><h2>What this is not</h2></div></div><ul class="plain-list"><li>Not personalized investment advice.</li><li>Not evidence of future returns.</li><li>Not a real brokerage account.</li><li>Not intraday or tick-level data.</li><li>Not a verified historical stock-return backtest.</li><li>Not a promise of the simulated Monte Carlo outcomes.</li></ul></div><div class="panel"><div class="panel-head"><div><div class="eyebrow">DATA PROVENANCE</div><h2>Source notes</h2></div></div><p class="small-text">Financial statement histories were assembled from standardized aggregators and selected company disclosures. Market quotes currently come from yfinance. Verify material numbers against issuer filings. Check per-security price dates before using the ranking.</p><div id="method-data"></div></div></div></div></section>
       </main>
