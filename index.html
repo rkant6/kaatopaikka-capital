@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="assets/solar-home.css?v=overview-globe-1">
   <link rel="stylesheet" href="assets/replay-desk.css?v=2024-replay-director-v5">
   <script src="assets/valuation-engine.js" defer></script>
-  <script src="assets/terminal.js?v=overview-globe-1" defer></script>
+  <script src="assets/terminal.js?v=daily-pick-1" defer></script>
   <script src="assets/replay-desk.js?v=approx-replay-1" defer></script>
 </head>
 <body>
@@ -94,6 +94,10 @@
             <div class="replay-tape-footer"><span id="replay-asof">No 2024 strategy returns published</span><button class="inline-action" type="button" data-page-go="backtest">Open strategy replay & evidence ↗</button></div>
           </div>
           <div id="overview-stats" class="stat-grid skeleton-grid" aria-live="polite"></div>
+          <section class="panel daily-pick" aria-labelledby="daily-pick-title" style="margin-top:24px">
+            <div class="panel-head"><div><div class="eyebrow" id="daily-pick-date">TODAY'S MODEL PICK</div><h2 id="daily-pick-title">Buy recommendation of the day</h2></div><span class="tag tag-muted">MODEL OUTPUT · NOT ADVICE</span></div>
+            <div id="daily-pick" class="daily-pick-body" aria-live="polite"><div class="empty-chart"><strong>Loading today's model pick…</strong></div></div>
+          </section>
           <div class="two-column" style="margin-top:24px">
             <div class="panel panel-feature"><div class="panel-head"><div><div class="eyebrow">PORTFOLIO PERFORMANCE</div><h2>Capital at work</h2></div><span class="tag tag-muted">PAPER TRADING</span></div><div class="portfolio-hero" id="overview-portfolio"></div><div class="chart-container" id="overview-chart"></div><div class="panel-footer"><span>Strategy vs. equally weighted 30-company universe</span><button class="inline-action" data-page-go="portfolio">Full portfolio analysis ↗</button></div></div>
             <div class="panel panel-opportunities"><div class="panel-head"><div><div class="eyebrow">MODEL LEADERBOARD</div><h2>Top opportunities</h2></div><button class="inline-action" data-page-go="research">View all 30 ↗</button></div><div id="overview-picks"></div></div>

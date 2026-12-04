@@ -104,10 +104,56 @@
     return out+'</svg>'+`<div class="chart-legend">${series.map(s=>`<span><i class="legend-line" style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
   }
 
+  /* Daily buy recommendation: the strategy's most underweight LONG target today */
+  function dailyPick() {
+    const P=state.port,targets=P?.targets||[];
+    const rows=targets.map(t=>{const c=find(t.id);if(!c)return null;const held=getHeld(c);
+      return {c,t,held:held?.weight||0,gap:t.weight-(held?.weight||0)};}).filter(Boolean);
+    const longs=rows.filter(r=>signal(r.c.signal)==='LONG');
+    const pick=[...longs].sort((a,b)=>b.gap-a.gap||a.c.rank-b.c.rank)[0];
+    return {pick,rows};
+  }
+  function renderDailyPick() {
+    const box=$('#daily-pick');if(!box)return;
+    const M=state.data.meta,{pick,rows}=dailyPick();
+    $('#daily-pick-date').textContent=`TODAY'S MODEL PICK · ${fmtDate(M.priceTo)}`;
+    if(!pick){box.innerHTML='<div class="empty-chart"><strong>No buy recommendation today</strong><span>None of the strategy targets currently carries a LONG signal.</span></div>';return;}
+    const c=pick.c,memo=modelRationale(c),n=state.data.companies.length;
+    const why=[
+      `Ranked #${c.rank} of ${n} on the model's composite score: depressed margin plus valuation upside.`,
+      ...memo.reasons,
+      Number.isFinite(c.evEbit)&&Number.isFinite(c.evNorm)?`Valuation: EV/EBIT ${c.evEbit.toFixed(1)}× on today's margin, ${c.evNorm.toFixed(1)}× if the margin returns to normal.`:null,
+      pick.gap>0.001?`The paper portfolio holds ${pct(pick.held)} versus a ${pct(pick.t.weight)} target, so it is the most underweight LONG position today.`:`Target weight ${pct(pick.t.weight)} in the strategy.`
+    ].filter(Boolean);
+    const beta=Number(/beta\s+([\d.]+)/.exec(pick.t.reason||'')?.[1]);
+    const risks=[...memo.risks];
+    if(beta>1.15)risks.push(`Adjusted beta ${beta.toFixed(2)}: the share tends to move more than the market, in both directions.`);
+    risks.push('Margin recovery is a statistical tendency, not a certainty; the thesis fails if the lower margin is structural.');
+    const others=rows.filter(r=>r!==pick).sort((a,b)=>b.t.weight-a.t.weight);
+    box.innerHTML=`<div class="pick-main">
+        <div class="pick-head"><span class="pick-action">BUY</span><div><div class="pick-name">${esc(c.name)} ${tag(c.signal)}</div><div class="pick-sub">${esc(c.ticker)} · ${esc(c.group)} · ${esc(c.country)}</div></div></div>
+        <div class="pick-metrics">
+          <div><span>Close ${esc(shortDate(c.priceDate))}</span><strong>${Number(c.price).toFixed(2)} ${esc(c.ccy)}</strong></div>
+          <div><span>Target weight</span><strong>${pct(pick.t.weight,0)}</strong></div>
+          <div><span>Reversion upside</span><strong class="positive">${pct(c.revUp,0,true)}</strong></div>
+          <div><span>Margin now → normal</span><strong>${pct(c.cur)} → ${pct(c.norm)}</strong></div>
+        </div>
+        <div class="pick-cols"><div><div class="pick-label">WHY</div><ul>${why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+          <div><div class="pick-label risk">RISKS</div><ul>${risks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+        <button class="inline-action" data-open="${esc(c.id)}" type="button">Full company analysis ↗</button>
+      </div>
+      <div class="pick-side"><div class="pick-label">REST OF TODAY'S STRATEGY BASKET</div>
+        ${others.map(r=>`<button class="pick-row" data-open="${esc(r.c.id)}" type="button"><span><strong>${esc(r.c.name)}</strong> ${tag(r.c.signal)}</span><span class="mono">${pct(r.t.weight,0)}</span></button>`).join('')}
+        ${others.some(r=>signal(r.c.signal)==='WATCH')?'<p class="pick-note">WATCH = value-trap flag: cheap, but the margin trend is still falling. Smaller weight, buy with caution.</p>':''}
+        <p class="pick-note">Recalculated every weekday from end-of-day prices. Rebalancing is monthly, so the basket changes rarely; the top pick shifts as prices move. Research output of a paper portfolio, not investment advice.</p>
+      </div>`;
+  }
+
   function renderOverview() {
     const D=state.data,M=D.meta,P=state.port,companies=D.companies,positions=P?.holdings||[];
     const candidates=companies.filter(c=>c.revUp>0&& !['SHORT','EXCLUDED'].includes(signal(c.signal)));
     const value=P?.value??10000,ret=P?P.value/P.start_capital-1:0,bench=P?P.bench_value/P.start_capital-1:0;
+    try{renderDailyPick();}catch(e){console.warn('daily pick',e);}
     $('#overview-stats').classList.remove('skeleton-grid');
     $('#overview-stats').innerHTML=[
       stat('Portfolio value',eur(value),P?.status==='live'?`Since ${fmtDate(P.inception)}`:'Awaiting paper trading'),
