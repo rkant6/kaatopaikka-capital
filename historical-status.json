@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-03T19:10:39+00:00",
+  "generated_utc": "2026-12-04T09:31:40+00:00",
   "research_window_start": "2024-01-01",
   "universe_companies": 30,
   "input_rows": {
@@ -10,7 +10,18 @@
   "data_delay": "Quotes refresh with the scheduled end-of-day GitHub Action, not tick-by-tick.",
   "source_authenticity": "URLs and dates are structurally validated; original issuer PDFs require human verification.",
   "retrospective": "Fixed 2026-selected universe; survivorship and selection biases cannot be ruled out.",
-  "status": "source_data_incomplete",
+  "status": "approximate_replay_available",
   "validated_inputs": false,
-  "reason": "/home/runner/work/kaatopaikka-capital/kaatopaikka-capital/historical_data/filings.csv has no evidence-backed historical observations"
+  "method": "approximate",
+  "days": 745,
+  "rebalance_days": 36,
+  "asof": "2026-12-04",
+  "approximation_notes": [
+    "Annual figures from the model's FY2013-FY2025 history; fiscal year Y is used only from 1 March Y+1.",
+    "Current margin = latest public fiscal-year margin (no 2026 trailing figures).",
+    "Daily Yahoo Finance closes, dividends, splits and FX; previous-session signals, next-session execution, 0.15% costs.",
+    "Approximation: net debt, other EV items and beta are 2026 snapshot values; share counts adjusted for splits only.",
+    "Annual figures may contain later restatements; universe is today's 30 companies (survivorship bias)."
+  ],
+  "missing_price_history": []
 }
