@@ -1,5 +1,11 @@
 # Historiallinen backtest: lähteet ja tietovaatimukset
 
+> **Nykytila (4.12.2026):** kunnes alla kuvattu tiukka aineisto on täydellinen, sivu
+> näyttää `approx_replay.py`:n approksimaation: mallin vuosiluvut julkaisuviiveellä
+> (FY Y käytössä 1.3.Y+1 alkaen) ja oikeat päivätason kurssit, osingot ja FX.
+> Nettovelka ja beta ovat 2026-arvoja. Tiukka moottori ohittaa approksimaation
+> automaattisesti, kun sen aineisto läpäisee tarkistukset.
+
 Tässä hakemistossa on CSV-pohjat. Ne ovat **tarkoituksella tyhjiä**: nykyinen
 2026-tasoinen tilinpäätössnapshot ei kelpaa simuloimaan tammikuussa 2024 tehtyjä
 päätöksiä. Backtest ei julkaise keksittyä tuottokäyrää eikä tulevaisuuden dataa.

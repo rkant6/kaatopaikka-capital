@@ -40,9 +40,9 @@ jobs:
         if: github.event_name != 'push'
         run: python update_site.py
 
-      - name: Rebuild source-validated historical replay (if inputs available)
+      - name: Rebuild 2024 strategy replay (strict if source data complete, otherwise approximation)
         if: github.event_name != 'push'
-        run: python historical_data/refresh_status.py
+        run: python approx_replay.py
 
       - name: Save results to the repository
         if: github.event_name != 'push'

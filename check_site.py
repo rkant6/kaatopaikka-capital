@@ -20,7 +20,7 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PY_FILES = ["update_site.py", "nordic_margin_reversion.py", "historical_backtest.py", "check_site.py",
+PY_FILES = ["update_site.py", "nordic_margin_reversion.py", "historical_backtest.py", "approx_replay.py", "check_site.py",
             "historical_data/collect_market_history.py", "historical_data/refresh_status.py",
             "tests/test_historical_backtest.py", "tests/test_market_history.py"]
 OUTPUTS = ["data.json", "portfolio.json", "simulation.json", "model.xlsx"]
@@ -64,7 +64,7 @@ def check_javascript():
             r'<link[^>]+href="([^"]+\.css(?:\?[^"]*)?)"', html, re.I)]:
         if not rel.startswith(('https://', 'http://')) and not os.path.isfile(os.path.join(HERE, rel)):
             fail(f"missing CSS asset: {rel}")
-    for id_ in ("overview-stats", "home-earth-canvas", "time-date-range", "time-play", "replay-mini-chart", "backtest-chart", "backtest-events", "backtest-orders", "research-rows", "portfolio-holdings", "journal-feed",
+    for id_ in ("overview-stats", "time-date-range", "time-play", "replay-mini-chart", "backtest-chart", "backtest-events", "backtest-orders", "research-rows", "portfolio-holdings", "journal-feed",
                 "journal-rejected", "lab-company", "lab-chart", "lab-sensitivity",
                 "lab-validation", "company-drawer", "classic-frame"):
         if f'id="{id_}"' not in html:

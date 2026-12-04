@@ -18,11 +18,12 @@ Kaksi ihmistä muokkaa repoa omilla Claude-istunnoillaan, usein samaan aikaan. S
 | `index.html` | Terminaalin semanttinen HTML ja seitsemän sivun rakenne. |
 | `assets/terminal.css` | Terminaalin tyylit, responsiiviset näkymät ja design tokenit. |
 | `assets/terminal.js` | JSON-datan lataus, dashboard, screener, sijoitusmuistiot, journal, margin lab ja kaaviot. |
-| `classic.html` | Alkuperäinen suuri 3D-maapallosivu. three.js r128 ja upotettu GEO-data. |
+| `classic.html` | Alkuperäinen suuri 3D-maapallosivu. three.js r128 ja upotettu GEO-data. Upotettu Overview-sivulle (`classic.html?embed=1&view=nordics`, alkunäkymä Pohjoismaissa). Roska-autot ajavat yhtiöiden pääkonttoreille: KC-01 kerää osinkoja salkun omistuksilta (`portfolio.json`), KC-02/03 kiertävät muut pääkonttorit. |
 | `update_site.py` | Päivittäinen skripti. Tiedoston alussa ovat `HQ` (pääkonttorit ja koordinaatit), `STRATEGY` (salkun säännöt), `RULES` (sivulla näkyvät säännöt) ja `SIM` (Monte Carlo). |
 | `nordic_margin_reversion.py` | Malli. Sisältää `COMPANIES` (tilinpäätösdata FY2013–FY2025 ja markkinadata), `ASSUMPTIONS`, `compute_model` ja `build_workbook` (Excel, 20 sheetiä kaavoineen). |
+| `approx_replay.py` | Kevyt 2024→nyt replay (ks. alla). Workflow ajaa sen; kirjoittaa `historical-backtest.json` ja `historical-status.json`. Testaa: `python approx_replay.py --mock --output /tmp/x.json --status /tmp/s.json`. |
 | `check_site.py` | Tarkistukset ennen julkaisua. Ajaa testin väliaikaisessa kansiossa. |
-| `data.json`, `portfolio.json`, `simulation.json`, `model.xlsx` | **Botin tiedostot.** Päivittäinen ajo kirjoittaa nämä. |
+| `data.json`, `portfolio.json`, `simulation.json`, `model.xlsx`, `historical-backtest.json`, `historical-status.json` | **Botin tiedostot.** Päivittäinen ajo kirjoittaa nämä. |
 
 ## Käyttöliittymä ja data
 
@@ -32,7 +33,10 @@ Kaksi ihmistä muokkaa repoa omilla Claude-istunnoillaan, usein samaan aikaan. S
 - Kaikki yritysmuistion perustelut on johdettava julkaistun laskennan numeroista. Älä generoi keksittyjä yritysuutisia, katalyyttejä tai sijoitussuosituksia.
 - Tuo näkyviin hintoihin liittyvät päivämäärät, datan vanhentumisen ja mallin oletukset. Älä esitä paperisalkkua oikeana tuottona tai Monte Carlo -tuloksia empiirisinä ennusteina.
 - Teema on tumma grafiitinharmaa, Bloomberg-henkinen oranssi, hillitty vihreä ja punainen. Noudata nykyisiä design-tokeneita ja responsiivisuutta. Etusivun maapallon valaistus ja aikajana käyttävät `assets/solar-globe.js` / `assets/solar-home.css` -tiedostoja.
-- Vuoden 2024 historiallisia tuloksia EI saa rekonstruoida suoraan vuoden 2026 `COMPANIES`-tilinpäätöshistoriasta. Käytä vain lähde- ja julkaisupäivitettyä `historical_data/`-aineistoa, `historical_backtest.py`:n vuotovarmistuksia ja ilmoita survivorship bias. Älä lisää generoituja menneitä kauppoja tai meteoreja julkiseen dataan.
+- Vuoden 2024 strategy replay toimii kahdella tasolla (käyttäjän päätös 4.12.2026):
+  1. **Tiukka** (`historical_backtest.py`): vain lähde- ja julkaisupäivitetty `historical_data/`-aineisto. Jos se on täydellinen, se on aina ensisijainen.
+  2. **Approksimaatio** (`approx_replay.py`, ajetaan päivittäisessä workflowssa): `COMPANIES`-vuosiluvut julkaisuviiveellä (FY Y käytössä vasta 1.3.Y+1), Basis = FY, oikeat Yahoo-kurssit, osingot, splitit ja FX. Nettovelka, muut EV-erät ja beta ovat 2026-snapshotista. Tulos merkitään aina `method: "approximate"` ja sivulla sanalla APPROXIMATION.
+  Älä koskaan käytä julkaisuhetkeä myöhempää vuosilukua, 2026 TTM-lukuja historiassa tai generoituja kursseja julkiseen dataan. `--mock` on vain testeille. Raakakursseja ei commitoida (lisenssi). Ilmoita survivorship bias.
 
 ## Säännöt
 

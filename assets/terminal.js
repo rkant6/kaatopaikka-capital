@@ -17,7 +17,7 @@
   const tag = s => {const k=signal(s);return `<span class="tag tag-${k.toLowerCase()}">${k === 'SHORT' ? 'AVOID' : k}</span>`;};
   const colorOf = s => ({LONG:'#4bd6a7',WATCH:'#ffbd54',NEUTRAL:'#95a2b6',SHORT:'#ff777c',EXCLUDED:'#747e8b'})[signal(s)];
   const signedClass = v => v > 0 ? 'positive' : v < 0 ? 'negative' : '';
-  const pageNames = {overview:'OVERVIEW',research:'RESEARCH',portfolio:'PORTFOLIO',decisions:'DECISION JOURNAL',lab:'VALUATION LAB',globe:'NORDIC GLOBE',methodology:'METHODOLOGY',backtest:'2024 STRATEGY REPLAY'};
+  const pageNames = {overview:'OVERVIEW',research:'RESEARCH',portfolio:'PORTFOLIO',decisions:'DECISION JOURNAL',lab:'VALUATION LAB',methodology:'METHODOLOGY',backtest:'2024 STRATEGY REPLAY'};
   const state = {data:null,port:null,sim:null,history:null,sort:'rank',desc:false,lab:null,opened:null,lastFocus:null,
     replayDay:null,playRaf:null,playDayFloat:null,playLastFrame:null};
   const find = id => state.data?.companies.find(c=>c.id === id);
@@ -29,7 +29,6 @@
     $$('.page').forEach(el=>el.classList.toggle('is-active',el.id===`page-${page}`));
     $$('.nav-item').forEach(b=>b.classList.toggle('is-active',b.dataset.page===page));
     $('#breadcrumb-name').textContent=pageNames[page];
-    if(page==='globe') { const f=$('#classic-frame'); if(!f.src && f.dataset.src) f.src=f.dataset.src; }
     if(page!=='overview')stopTime();
     $('#sidebar').classList.remove('is-open');$('#menu-toggle').setAttribute('aria-expanded','false');
     if(updateHash && location.hash!==`#${page}`)history.replaceState(null,'',`#${page}`);
@@ -145,10 +144,8 @@
     const snap=verified&&!current?lastReplaySnapshot(iso):null;
     const packet={type:'KC_GLOBE_TIME',date:iso,mode:current?'current':snap?'verified':'unverified',
       companies:current?null:snap?.companies||null,event:meteor};
-    // Home canvas is the primary renderer: it remains visible even when
-    // third-party Three.js or WebGL are unavailable.
     window.KCHomeEarth?.setSnapshot(packet);
-    const frame=$('#home-frame'); // optional legacy iframe, not required
+    const frame=$('#classic-frame'); // overview 3D globe follows the time machine
     if(frame?.contentWindow)frame.contentWindow.postMessage(packet,location.origin);
   }
   function setTimelineDay(day,opts={}) {
@@ -164,7 +161,8 @@
     const snap=verified&&!current?lastReplaySnapshot(iso):null;
     const status=$('#planet-data-state'),mode=$('#time-mode');
     status.classList.toggle('verified',Boolean(current||snap));
-    status.textContent=current?'● CURRENT MODEL SNAPSHOT':snap?'● SOURCE-DATED REPLAY':'● HISTORICAL DATA AWAITED';
+    const approx=state.history?.method==='approximate';
+    status.textContent=current?'● CURRENT MODEL SNAPSHOT':snap?(approx?'● APPROXIMATE REPLAY':'● SOURCE-DATED REPLAY'):'● HISTORICAL DATA AWAITED';
     mode.textContent=current?'LATEST MARKET DATA':snap?'BACKTEST / FIXED UNIVERSE':'SOLAR GEOMETRY ONLY';
     const title=$('#time-summary-title'),detail=$('#time-summary');
     if(current){
@@ -174,7 +172,7 @@
       const points=state.history.history.filter(x=>x.date<=iso);
       const last=points.at(-1);
       title.textContent=last?`${eur(last.nav)} · ${pct(last.return,1,true)} since 2024`:'Backtest has not traded yet';
-      detail.textContent=`Monthly positions based on reports public before ${snap.signal_asof}. Retrospective fixed universe: survivorship bias remains.`;
+      detail.textContent=approx?`Approximation: monthly positions from annual figures public before ${snap.signal_asof} and actual prices and dividends. 2026 net debt and beta; survivorship bias remains.`:`Monthly positions based on reports public before ${snap.signal_asof}. Retrospective fixed universe: survivorship bias remains.`;
     }else{
       title.textContent='Historical equity results not verified';
       detail.textContent='The original Q1–Q4 publication dates and complete prices are not yet provided. No future report values or invented backtest returns are displayed.';
@@ -216,9 +214,9 @@
       state.playDayFloat=Number(range.value);state.playLastFrame=null;state.playRaf=requestAnimationFrame(playTime);
       $('#time-play').textContent='Ⅱ Pause replay';$('#time-play').setAttribute('aria-pressed','true');
     });
-    $('#home-frame')?.addEventListener('load',()=>{if(state.replayDay)sendGlobeTime(state.replayDay);});
+    $('#classic-frame')?.addEventListener('load',()=>{if(state.replayDay)sendGlobeTime(state.replayDay);});
     window.addEventListener('message',event=>{
-      if(event.origin===location.origin&&event.source===$('#home-frame')?.contentWindow&&event.data?.type==='KC_GLOBE_READY'){
+      if(event.origin===location.origin&&event.source===$('#classic-frame')?.contentWindow&&event.data?.type==='KC_GLOBE_READY'){
         if(state.replayDay)sendGlobeTime(state.replayDay);
       }
     });

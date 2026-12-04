@@ -49,8 +49,8 @@
   }
   function activeData(day){
     const d=state.data;
-    if(!d||day<d.from||day>d.through)return null;
-    return lastAt(d.history,day);
+    if(!d||day<d.from)return null;
+    return lastAt(d.history,day>d.through?d.through:day);
   }
   function empty(title,detail,link){
     return '<div class="replay-empty-state">'+
@@ -60,7 +60,10 @@
       (link?'<a class="replay-source-link" target="_blank" rel="noopener noreferrer" href="'+escapeHTML(link)+'">Source documentation ↗</a>':'')+
       '</div>';
   }
+  const isApprox=()=>state.data?.method==='approximate';
   function quoteDisclaimer(){
+    if(isApprox())return 'APPROXIMATION: '+(state.data.approximation_notes||[]).join(' ')+
+      ' Hypothetical retrospective research, never evidence of actual 2024 investment activity.';
     return 'Historical trade records are a research reconstruction using a fixed 2026 universe. '
       +'They are hypothetical, subject to survivorship and strategy-selection bias, '
       +'and never evidence of actual 2024 investment activity.';
@@ -184,7 +187,7 @@
     const eventMode=state.data&&day>=state.data.from&&day<=state.data.through;
     now.classList.toggle('is-playing',Boolean(playing));
     const caption=eventMode
-      ?'RESEARCH BACKTEST · '+formatted(day)+' · SOURCE-DATED'
+      ?'RESEARCH BACKTEST · '+formatted(day)+(isApprox()?' · APPROXIMATION':' · SOURCE-DATED')
       :playing?'VISUAL TIME TRAVEL · NO VERIFIED 2024 MODEL ORDERS'
         :'SELECTED DATE · MODEL HISTORY AWAITING ORIGINAL REPORTS';
     const label=now.querySelector('span:last-child');
@@ -253,10 +256,10 @@
     const row=activeData(day),d=state.data;
     const v=Boolean(row),startText=day<'2024-01-02'?'Before the first market session':'No validated trading records';
     const flag=$('#replay-validation');
-    if(flag){flag.textContent=d?'SOURCE-DATED · HYPOTHETICAL':'SOURCE DATA REQUIRED';flag.classList.toggle('is-ready',!!d);}
+    if(flag){flag.textContent=d?(isApprox()?'APPROXIMATION · HYPOTHETICAL':'SOURCE-DATED · HYPOTHETICAL'):'SOURCE DATA REQUIRED';flag.classList.toggle('is-ready',!!d);}
     if($('#replay-asof')){
       const rows=state.status?.input_rows||{};
-      $('#replay-asof').textContent=d?'Research replay through '+formatted(d.through)+' · Fixed-universe selection bias':
+      $('#replay-asof').textContent=d?(isApprox()?'Approximate replay through '+formatted(d.through)+' · fiscal years used from 1 March · survivorship bias':'Research replay through '+formatted(d.through)+' · Fixed-universe selection bias'):
         'EVIDENCE COVERAGE · '+(rows.filings||0)+' filings / '+(rows.annual_margins||0)+' annual margins / '+(rows.prices||0)+' price rows';
     }
     const mini=$('#replay-mini-chart');
@@ -271,7 +274,7 @@
       card('Equal-weight benchmark',v?percent(row.bench_return):'—',v?'Dividends and entry costs included':'Requires same source-dated prices'),
       card('Active positions',v?String(row.positions?.length??0):'—',v?'At '+formatted(row.date):'Trading history cannot be inferred')
     ].join('');
-    if($('#backtest-status'))$('#backtest-status').textContent=d?'RESEARCH BACKTEST · NOT LIVE':'AWAITING ORIGINAL FILINGS';
+    if($('#backtest-status'))$('#backtest-status').textContent=d?(isApprox()?'APPROXIMATE BACKTEST · NOT LIVE':'RESEARCH BACKTEST · NOT LIVE'):'AWAITING ORIGINAL FILINGS';
     const mainChart=$('#backtest-chart');
     if(mainChart)mainChart.innerHTML=d?drawChart(d.history,day,false):
       empty('No authenticated 2024 equity curve',
@@ -314,7 +317,7 @@
       blotter.innerHTML=orders.length?orders.map(o=>
         '<tr><td class="mono">'+escapeHTML(o.date)+'</td><td><span class="replay-order-side '+(o.side==='BUY'?'buy':'sell')+'">'+escapeHTML(o.side)+'</span><br>'+escapeHTML(o.company)+'</td>'+
         '<td class="mono">'+escapeHTML(money(o.eur))+'</td><td>'+
-        (safeLink(o.source_url)?'<a class="replay-source-link" href="'+escapeHTML(o.source_url)+'" target="_blank" rel="noopener noreferrer">Filing '+escapeHTML(o.report_published_on)+' ↗</a>':'No source')+
+        (safeLink(o.source_url)?'<a class="replay-source-link" href="'+escapeHTML(o.source_url)+'" target="_blank" rel="noopener noreferrer">'+(isApprox()?'FY data, public ':'Filing ')+escapeHTML(o.report_published_on)+' ↗</a>':'No source')+
         '</td></tr>').join(''):'<tr><td colspan="4" class="replay-no-orders">No authenticated historical buys or sells to display.</td></tr>';
     }
     const coverage=$('#backtest-coverage');
@@ -329,7 +332,7 @@
       coverage.innerHTML='<div class="replay-coverage-grid">'+review.map(r=>
         '<div class="replay-coverage-item"><span>'+escapeHTML(r[0])+'</span><strong>'+escapeHTML(String(r[1]))+' rows</strong><small>'+escapeHTML(r[2])+'</small></div>').join('')+'</div>'+
         '<div class="replay-coverage-notice">'+
-        '<strong>'+(d?'SOURCE-DATED REPLAY AVAILABLE':'HISTORICAL RETURNS WITHHELD')+'</strong><p>'+
+        '<strong>'+(d?(isApprox()?'APPROXIMATE REPLAY AVAILABLE':'SOURCE-DATED REPLAY AVAILABLE'):'HISTORICAL RETURNS WITHHELD')+'</strong><p>'+
         escapeHTML(d?quoteDisclaimer():(state.status?.reason||
           'The original 2024–2026 filings and complete 30-name price histories are not in the repository. A 2026 snapshot cannot be reused as 2024 information.'))+'</p>'+
         '<p>Stock market data displayed on this site are end-of-day and may be delayed. The page automatically checks for newly published data but does not claim a real-time exchange feed.</p></div>';
