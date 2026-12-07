@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-04T18:10:17+00:00",
+  "generated_utc": "2026-12-07T18:13:23+00:00",
   "research_window_start": "2024-01-01",
   "universe_companies": 30,
   "input_rows": {
@@ -13,9 +13,9 @@
   "status": "approximate_replay_available",
   "validated_inputs": false,
   "method": "approximate",
-  "days": 745,
+  "days": 746,
   "rebalance_days": 36,
-  "asof": "2026-12-04",
+  "asof": "2026-12-07",
   "approximation_notes": [
     "Annual figures from the model's FY2013-FY2025 history; fiscal year Y is used only from 1 March Y+1.",
     "Current margin = latest public fiscal-year margin (no 2026 trailing figures).",
