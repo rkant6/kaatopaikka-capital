@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-11T08:32:28+00:00",
+  "generated_utc": "2026-12-12T08:45:53+00:00",
   "research_window_start": "2024-01-01",
   "universe_companies": 30,
   "input_rows": {
@@ -13,7 +13,7 @@
   "status": "approximate_replay_available",
   "validated_inputs": false,
   "method": "approximate",
-  "days": 749,
+  "days": 750,
   "rebalance_days": 36,
   "asof": "2026-12-11",
   "approximation_notes": [
